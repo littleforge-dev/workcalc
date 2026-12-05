@@ -4,7 +4,7 @@ const SITE_URL = 'https://littleforge-dev.github.io/workcalc';   // 도메인 �
 const ADSENSE_CLIENT = '';                // 예: 'ca-pub-0000000000000000' (승인 후 입력)
 const SITE = '워크계산';
 // 제휴 링크: 쿠팡파트너스 등에서 발급받은 주소를 페이지별로 넣으세요. 비어 있으면 박스가 숨겨집니다.
-const AFFIL_URL = { salary: '', severance: '', leave: '', weekly: '' };
+const AFFIL_URL = { salary: '', severance: '', leave: '', weekly: '', yearend: '', card: '', pension: '', checklist: '' };
 
 const adSlot = () => ADSENSE_CLIENT
   ? `<ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>`
@@ -14,7 +14,7 @@ const adHead = ADSENSE_CLIENT
 
 const field = (id, label, extra = '') => `<label for="${id}">${label}</label>${extra}`;
 
-const pages = [
+const basePages = [
   {
     file: 'salary', page: 'salary', nav: '실수령액',
     title: '연봉 실수령액 계산기 (2026) - 4대보험·소득세 공제 후 월급',
@@ -85,6 +85,7 @@ const pages = [
     faq: [['5인 미만 사업장도 주휴수당을 받나요?', '네. 주휴수당은 사업장 규모와 관계없이 적용됩니다.']]
   }
 ];
+const pages = [...require('./pages-yearend.js'), ...basePages];   // 연말정산 시즌 페이지를 앞에 둡니다
 
 const header = cur => `<header class="site"><div class="wrap"><a class="logo" href="index.html">${SITE}</a><nav>
 ${pages.map(p => `<a href="${p.file}.html"${p.file === cur ? ' class="on"' : ''}>${p.nav}</a>`).join('')}</nav></div></header>`;
@@ -108,8 +109,8 @@ for (const p of pages) {
     mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   const body = `<body data-page="${p.page}">%HEADER%<main class="wrap">
 <h1>${p.h1}</h1><p class="lead">${p.desc}</p>
-<form id="calc" class="card">${p.form}<button type="submit">${p.btn}</button></form>
-<div id="result" class="card" hidden></div>
+${p.custom ? p.custom : `<form id="calc" class="card">${p.form}<button type="submit">${p.btn}</button></form>
+<div id="result" class="card" hidden></div>`}
 ${adSlot()}
 ${AFFIL_URL[p.file] ? `<div class="card affil"><a href="${AFFIL_URL[p.file]}" rel="sponsored nofollow noopener" target="_blank"><b>${p.affil[0]}</b></a><br><small>${p.affil[1]} · 이 링크를 통해 구매하면 운영자가 일정 수수료를 받을 수 있습니다.</small></div>` : ''}
 <article class="card">${p.body}<h2>자주 묻는 질문</h2>${p.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</article>
@@ -121,9 +122,13 @@ ${adSlot()}
 
 const home = `<body>%HEADER%<main class="wrap"><h1>직장인 계산기 모음</h1>
 <p class="lead">입력 몇 개로 바로 계산. 회원가입도, 설치도 필요 없습니다.</p>
-<div class="grid">${pages.map(p => `<a class="tile" href="${p.file}.html"><b>${p.h1}</b><span>${p.desc}</span></a>`).join('')}</div>
+<h2 class="sec">지금은 연말정산 시즌</h2>
+<p class="lead sm">올해 공제는 12월 말까지 쓰고 낸 돈만 들어가요. 지금 미리 점검해 보세요.</p>
+<div class="grid">${pages.filter(p => p.season).map(p => `<a class="tile hot" href="${p.file}.html"><b>${p.h1}</b><span>${p.desc}</span></a>`).join('')}</div>
+<h2 class="sec">직장인 필수 계산기</h2>
+<div class="grid">${pages.filter(p => !p.season).map(p => `<a class="tile" href="${p.file}.html"><b>${p.h1}</b><span>${p.desc}</span></a>`).join('')}</div>
 ${adSlot()}</main>${footer}</body>`;
-fs.writeFileSync(path.join(out, 'index.html'), shell(`${SITE} - 직장인 실수령액·퇴직금·연차 계산기`, '실수령액, 퇴직금, 연차, 주휴수당을 무료로 바로 계산하세요.', 'index', 'index', home));
+fs.writeFileSync(path.join(out, 'index.html'), shell(`${SITE} - 연말정산 환급액·실수령액·퇴직금 계산기`, '연말정산 환급액, 카드공제, 연금저축 세액공제, 실수령액, 퇴직금, 연차, 주휴수당을 무료로 바로 계산하세요.', 'index', 'index', home));
 
 const privacy = `<body>%HEADER%<main class="wrap"><h1>개인정보처리방침</h1><article class="card">
 <p>${SITE}은(는) 회원가입이 없으며, 계산기에 입력한 값은 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다.</p>

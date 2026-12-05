@@ -35,3 +35,24 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 footer{color:var(--mute);font-size:.85rem;padding:30px 0 50px;text-align:center}
 footer a{color:var(--mute)}
 @media(max-width:560px){.grid,.two{grid-template-columns:1fr}h1{font-size:1.35rem}nav a{margin-left:9px;font-size:.85rem}}
+
+/* ---- 연말정산 시즌 ---- */
+header.site .wrap{height:auto;min-height:56px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+nav{display:flex;flex-wrap:wrap;gap:2px 0}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand);margin-top:10px;padding:9px}
+button.ghost.small{width:auto;margin:0;padding:6px 12px;font-size:.85rem}
+details.grp{border:1px solid var(--line);border-radius:10px;padding:4px 14px 14px;margin-top:14px}
+details.grp>summary{padding:10px 0;font-size:.95rem}
+.tile.hot{border-color:#bfd3fb;background:#f4f8ff}
+h2.sec{font-size:1.15rem;margin:26px 0 8px}
+.lead.sm{margin:0 0 14px;font-size:.92rem}
+.big small{display:block;font-size:.85rem;font-weight:400}
+.tip-h{font-size:1rem;margin:16px 0 6px}
+.tips{margin:0;padding-left:18px}.tips li{margin:5px 0;font-size:.93rem}
+.cl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+ul.cl{list-style:none;padding:0;margin:8px 0}
+ul.cl li{padding:9px 0;border-bottom:1px solid var(--line)}
+ul.cl label{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:400}
+ul.cl input{width:auto;margin-top:5px;flex:none}
