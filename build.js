@@ -6,6 +6,7 @@ const calc = require('./calc.js');
 const SITE_URL = 'https://littleforge-dev.github.io/workcalc';   // 도메인 확정 후 수정
 const ADSENSE_CLIENT = '';        // 예: 'ca-pub-0000000000000000' (승인 후 입력)
 const GOATCOUNTER = '';           // goatcounter.com 가입 후 코드 입력(예: 'workcalc') → 방문 통계 활성화
+const GOOGLE_VERIFY = '';         // 서치콘솔 'HTML 태그' 방식: content="..." 안의 값만 입력
 const SITE = '워크계산';
 // 제휴 링크: 쿠팡파트너스 등에서 발급받은 주소를 페이지별로 넣으세요. 비어 있으면 박스가 숨겨집니다.
 const AFFIL_URL = { salary: '', severance: '', leave: '', weekly: '', yearend: '', card: '', pension: '', checklist: '' };
@@ -33,6 +34,7 @@ const adSlot = () => ADSENSE_CLIENT
   ? `<div class="adwrap"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`
   : '<div class="ad" aria-hidden="true">광고 영역</div>';
 const headExtra = [
+  GOOGLE_VERIFY ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : '',
   ADSENSE_CLIENT ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : '',
   GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : ''
 ].join('');
@@ -81,6 +83,9 @@ const out = path.join(__dirname, 'dist');
 fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(out)) fs.rmSync(path.join(out, f), { recursive: true, force: true });
 for (const f of ['style.css', 'calc.js', 'app.js']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
+// verify/ 폴더에 둔 파일(예: google1234abcd.html)은 사이트 루트로 그대로 복사됩니다 (서치콘솔 'HTML 파일' 방식).
+const verifyDir = path.join(__dirname, 'verify');
+if (fs.existsSync(verifyDir)) for (const f of fs.readdirSync(verifyDir)) fs.copyFileSync(path.join(verifyDir, f), path.join(out, f));
 const write = (name, html) => fs.writeFileSync(path.join(out, name), html);
 const urls = [];
 
