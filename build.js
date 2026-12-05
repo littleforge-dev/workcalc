@@ -5,6 +5,7 @@ const calc = require('./calc.js');
 /* ===== 배포 후 바꿀 값 ===== */
 const SITE_URL = 'https://littleforge-dev.github.io/workcalc';   // 도메인 확정 후 수정
 const ADSENSE_CLIENT = '';        // 예: 'ca-pub-0000000000000000' (승인 후 입력)
+const GA_TAG = 'GTM-NS6XK5RF';    // Google 애널리틱스(Google 태그) ID
 const GOATCOUNTER = '';           // goatcounter.com 가입 후 코드 입력(예: 'workcalc') → 방문 통계 활성화
 const GOOGLE_VERIFY = '';         // 서치콘솔 'HTML 태그' 방식: content="..." 안의 값만 입력
 const SITE = '워크계산';
@@ -36,7 +37,8 @@ const adSlot = () => ADSENSE_CLIENT
 const headExtra = [
   GOOGLE_VERIFY ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : '',
   ADSENSE_CLIENT ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : '',
-  GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : ''
+  GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : '',
+  GA_TAG ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_TAG}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>` : ''
 ].join('');
 
 const ldTag = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
@@ -199,7 +201,7 @@ ${adSlot()}
 write('privacy.html', shell({ title: `개인정보처리방침 - ${SITE}`, desc: `${SITE} 개인정보처리방침`, file: 'privacy.html', pageId: 'privacy',
   body: `${crumb([['홈', 'index.html'], ['개인정보처리방침']])}<h1>개인정보처리방침</h1><article class="card prose">
 <p>${SITE}은(는) 회원가입이 없으며, 계산기에 입력한 값은 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다. 입력값은 편의를 위해 이용자 기기의 로컬 저장소(localStorage)와 주소창의 링크에 남을 수 있어요.</p>
-<h2>방문 통계</h2><p>사이트 이용 현황을 파악하기 위해 쿠키를 쓰지 않는 방문 통계 도구를 사용할 수 있으며, 개인을 식별하는 정보는 수집하지 않습니다.</p>
+<h2>방문 통계</h2><p>사이트 이용 현황을 파악하기 위해 Google 애널리틱스를 사용합니다. 방문 페이지, 이용 환경 등 통계 정보가 쿠키를 통해 익명으로 수집되며, 이름·연락처 같은 개인 식별 정보는 수집하지 않습니다. 브라우저 설정에서 쿠키를 거부하거나 <a href="https://tools.google.com/dlpage/gaoptout">Google 애널리틱스 차단 부가기능</a>으로 수집을 막을 수 있습니다.</p>
 <h2>광고 및 쿠키</h2><p>본 사이트는 Google 애드센스 등 제3자 광고를 게재할 수 있으며, 이 과정에서 쿠키가 사용될 수 있습니다. 이용자는 브라우저 설정이나 Google 광고 설정에서 맞춤 광고를 해제할 수 있습니다.</p>
 <h2>제휴 링크</h2><p>일부 링크는 제휴 마케팅 링크이며, 구매 시 사이트 운영자가 수수료를 받을 수 있습니다. 이용자의 구매 금액에는 영향이 없습니다.</p>
 <h2>문의</h2><p>운영자 연락처를 이곳에 기재하세요.</p></article>` }));
