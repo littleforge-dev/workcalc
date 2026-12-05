@@ -1,28 +1,27 @@
 // 연말정산 시즌 페이지 정의 (build.js 에서 불러 씁니다)
-const field = (id, label, extra = '') => `<label for="${id}">${label}</label>${extra}`;
-const money = (id, label, ph = '0') => field(id, label, `<input id="${id}" inputmode="numeric" placeholder="${ph}">`);
+const { money, numIn, f, chips } = require('./ui.js');
 const note = '※ 2026년 귀속(2027년 1월 정산) 기준의 참고용 추정치입니다. 세법 개정과 개인 사정에 따라 실제 결과는 달라질 수 있어요.';
 
 module.exports = [
   {
-    file: 'yearend', page: 'yearend', nav: '연말정산', season: true,
+    file: 'yearend', page: 'yearend', icon: 'receipt', nav: '연말정산', season: true,
     title: '연말정산 환급액 계산기 (2026년 귀속) - 예상 환급·추가납부 미리보기',
     h1: '연말정산 환급액 계산기',
     desc: '총급여와 올해 쓴 돈을 넣으면 13월의 월급(환급)을 받을지, 더 낼지 미리 계산합니다.',
     form: `
-      <div class="two"><div>${money('salary', '연 총급여(비과세 제외)', '예: 50,000,000')}</div>
-      <div>${money('paid', '이미 낸 소득세(연간)', '급여명세서 소득세 ×12')}</div></div>
+      <div class="two">${money('salary', '연 총급여(비과세 제외)', '예: 50,000,000')}
+      ${money('paid', '이미 낸 소득세(연간)', '급여명세서 소득세 ×12')}</div>
+      ${chips('salary', [['3천만', 30000000], ['4천만', 40000000], ['5천만', 50000000], ['6천만', 60000000], ['8천만', 80000000]])}
       <button type="button" id="estPaid" class="ghost">기납부 세액 추정해서 채우기</button>
-      <div class="two"><div>${field('deps', '부양가족 수(본인 제외)', '<input id="deps" type="number" min="0" value="0">')}</div>
-      <div>${field('kids', '8세 이상 20세 이하 자녀 수', '<input id="kids" type="number" min="0" value="0">')}</div></div>
+      <div class="two">${numIn('deps', '부양가족 수(본인 제외)', 0, 0, 10)}${numIn('kids', '8세 이상 20세 이하 자녀 수', 0, 0, 10)}</div>
       <details class="grp" open><summary>카드·현금영수증 사용액(연간)</summary>
-        <div class="two"><div>${money('credit', '신용카드')}</div><div>${money('debit', '체크카드·현금영수증')}</div></div>
-        <div class="two"><div>${money('market', '전통시장')}</div><div>${money('transit', '대중교통')}</div></div></details>
+        <div class="two">${money('credit', '신용카드')}${money('debit', '체크카드·현금영수증')}</div>
+        <div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div></details>
       <details class="grp"><summary>의료비·교육비·보험료</summary>
-        <div class="two"><div>${money('medSelf', '의료비: 본인·65세 이상·6세 이하·장애인')}</div><div>${money('medOther', '의료비: 그 외 부양가족')}</div></div>
-        <div class="two"><div>${money('edu', '교육비(공제 대상 합계)')}</div><div>${money('ins', '보장성 보험료')}</div></div></details>
+        <div class="two">${money('medSelf', '의료비: 본인·65세 이상·6세 이하·장애인')}${money('medOther', '의료비: 그 외 부양가족')}</div>
+        <div class="two">${money('edu', '교육비(공제 대상 합계)')}${money('ins', '보장성 보험료')}</div></details>
       <details class="grp"><summary>연금저축·IRP·월세</summary>
-        <div class="two"><div>${money('ps', '연금저축 납입액')}</div><div>${money('irp', 'IRP 납입액')}</div></div>
+        <div class="two">${money('ps', '연금저축 납입액')}${money('irp', 'IRP 납입액')}</div>
         ${money('rent', '월세 지급액(연간, 요건 충족 시)')}</details>`,
     btn: '환급액 계산',
     affil: ['연말정산 절세 가이드북 보기', '공제 항목을 더 꼼꼼히 챙기고 싶다면'],
@@ -39,14 +38,15 @@ module.exports = [
           ['지금 12월에 할 수 있는 건?', '연말까지 쓴 카드, 납입한 연금저축·IRP만 올해 공제에 들어갑니다. 연금저축 남은 한도와 카드 사용 방식을 점검해 보세요.']]
   },
   {
-    file: 'card', page: 'card', nav: '카드공제', season: true,
+    file: 'card', page: 'card', icon: 'card', nav: '카드공제', season: true,
     title: '신용카드 소득공제 계산기 (2026) - 25% 문턱과 공제 한도',
     h1: '신용카드 소득공제 계산기',
     desc: '총급여의 25% 문턱을 넘었는지, 공제액과 절세 효과는 얼마인지 확인하세요.',
     form: `
       ${money('salary', '연 총급여', '예: 50,000,000')}
-      <div class="two"><div>${money('credit', '신용카드 사용액')}</div><div>${money('debit', '체크카드·현금영수증 사용액')}</div></div>
-      <div class="two"><div>${money('market', '전통시장 사용액')}</div><div>${money('transit', '대중교통 사용액')}</div></div>`,
+      ${chips('salary', [['3천만', 30000000], ['4천만', 40000000], ['5천만', 50000000], ['6천만', 60000000], ['8천만', 80000000]])}
+      <div class="two">${money('credit', '신용카드 사용액')}${money('debit', '체크카드·현금영수증 사용액')}</div>
+      <div class="two">${money('market', '전통시장 사용액')}${money('transit', '대중교통 사용액')}</div>`,
     btn: '카드 공제 계산',
     affil: ['체크카드·포인트 혜택 비교하기', '공제 받는 카드를 고르고 있다면'],
     body: `<h2>공제 규칙</h2><ul>
@@ -62,13 +62,14 @@ module.exports = [
           ['부부 중 누구 카드로 쓰는 게 유리한가요?', '카드는 본인 또는 생계를 같이하는 가족의 사용액만 공제돼요. 문턱이 총급여에 비례하니 둘 다 넘기 어렵다면 한쪽에 몰아 쓰는 방법을 비교해 보세요.']]
   },
   {
-    file: 'pension', page: 'pension', nav: '연금세액공제', season: true,
+    file: 'pension', page: 'pension', icon: 'piggy', nav: '연금세액공제', season: true,
     title: '연금저축·IRP 세액공제 계산기 - 12월 막판 납입 효과',
     h1: '연금저축·IRP 세액공제 계산기',
     desc: '올해 납입액으로 받을 세액공제와, 12월에 더 넣으면 늘어나는 환급 효과를 계산합니다.',
     form: `
       ${money('salary', '연 총급여', '예: 50,000,000')}
-      <div class="two"><div>${money('ps', '연금저축 납입액(올해)')}</div><div>${money('irp', 'IRP 납입액(올해)')}</div></div>`,
+      ${chips('salary', [['3천만', 30000000], ['4천만', 40000000], ['5천만', 50000000], ['6천만', 60000000], ['8천만', 80000000]])}
+      <div class="two">${money('ps', '연금저축 납입액(올해)')}${money('irp', 'IRP 납입액(올해)')}</div>`,
     btn: '세액공제 계산',
     affil: ['연금저축·IRP 입문서 보기', '노후 준비와 절세를 같이 하고 싶다면'],
     body: `<h2>공제 규칙</h2><ul>
@@ -83,7 +84,7 @@ module.exports = [
           ['연금저축과 IRP 중 어디에 먼저 넣나요?', '연금저축 600만 원을 먼저 채우고 나머지를 IRP에 넣는 구성이 일반적입니다.']]
   },
   {
-    file: 'checklist', page: 'checklist', nav: '12월 체크리스트', season: true,
+    file: 'checklist', page: 'checklist', icon: 'check', nav: '12월 체크리스트', season: true,
     title: '연말정산 12월 체크리스트 - 놓치기 쉬운 공제와 준비 서류',
     h1: '연말정산 12월 체크리스트',
     desc: '연말 안에 끝내야 할 일과 준비 서류를 정리했어요. 체크 상태는 이 브라우저에 저장됩니다.',
